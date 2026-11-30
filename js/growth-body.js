@@ -18,6 +18,7 @@ import { render } from "./views.js";
 import { paged, resetPage } from "./pager.js";
 import { fbarHTML, hit, onFbar } from "./filterbar.js";
 import { REC_AI_SYSTEM, parseRecAi, recAiBody } from "./record-ai.js";
+import { convertLab, labCodeOf, labUnit } from "./lab-units.js";   // 中文单子的 SI 单位按所选单位（美制 / 公制）换算；牧羊人同一份
 import { LABS, LAB_GROUPS } from "./data/health-ref.js";   // 化验项目、套餐、常见范围（牧羊人同一份）
 
 /* ============ 成长 · 🩺 身体与健康（2026-11-11） ============
@@ -87,6 +88,12 @@ const labFlag = x => (x.ref_high != null && +x.value > +x.ref_high ? "high" : x.
 /* ---- 化验项目：按「套餐」分组，同一项目（不管是按代码还是按名字存的）合成一条走势 ---- */
 const labNorm = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 const LAB_BY_NAME = (() => { const m = new Map(); for (const [c, x] of Object.entries(LABS)) for (const n of [c, x.name, x.en, ...(x.alias || [])]) m.set(labNorm(n), c); return m; })();
+/** AI 读出的一行化验 { name, value, unit, lo, hi } → 换成所选单位（认不出项目 / 单位就原样） */
+function convRead(x){
+  const code = labCodeOf(x.name); if (!code) return x;
+  const c = convertLab(code, +x.value, x.unit || "", x.lo ?? null, x.hi ?? null, isUS() ? "us" : "metric");
+  return { ...x, value: c.value, unit: c.unit, lo: c.lo, hi: c.hi };
+}
 const labKeyOf = x => (x.code && LABS[x.code] ? x.code : LAB_BY_NAME.get(labNorm(x.name || x.code)) || x.name || x.code || "");
 const labTitle = (k, x) => (LABS[k] ? (locale() === "en" ? LABS[k].en : t(LABS[k].name)) : (x && (x.name || x.code)) || k);
 const byDayAsc = (a, b) => String(a.day).localeCompare(String(b.day));
@@ -255,7 +262,7 @@ function labForm(x, k){
   openForm(`🧪 ${x ? t("修改化验结果") : t("再记一次")} · ${name}`, [
     { k: "day", label: "日期", type: "date", past: true }, { k: "value", label: "结果", mode: "decimal" }, { k: "unit", label: "单位" },
     { k: "ref_low", label: "参考范围：下限（可不填）", mode: "decimal" }, { k: "ref_high", label: "参考范围：上限（可不填）", mode: "decimal" }, { k: "notes", label: "备注", type: "area" }
-  ], { day: x ? String(x.day).slice(0, 10) : dayKey(Date.now()), value: x ? String(x.value) : "", unit: base.unit || (LABS[key] ? LABS[key].unit : ""), ref_low: base.ref_low != null ? String(base.ref_low) : "", ref_high: base.ref_high != null ? String(base.ref_high) : "", notes: x ? x.notes || "" : "" },
+  ], { day: x ? String(x.day).slice(0, 10) : dayKey(Date.now()), value: x ? String(x.value) : "", unit: base.unit || (LABS[key] ? labUnit(key, isUS() ? "us" : "metric") : ""), ref_low: base.ref_low != null ? String(base.ref_low) : "", ref_high: base.ref_high != null ? String(base.ref_high) : "", notes: x ? x.notes || "" : "" },
   async f => {
     if (!f.day) { toast(t("请填日期")); return; }
     if (f.value === "" || isNaN(+f.value)) { toast(t("请填结果（数字）")); return; }
@@ -489,7 +496,7 @@ async function aiRead(){
     (sc === "all" || sc === "size" ? X.rows : []).push(...r.rows.map(x => { const seen = !!sameDay(x.day);
       return { on: !seen, seen, day: x.day, src: x.src || "", w: disp1("weight", x.weight), l: disp1("length", x.length), h: disp1("head", x.head), temp: x.temp, ex: Object.fromEntries(EXTRA_KEYS.filter(k => x[k] != null).map(k => [k, x[k]])) }; }));
     // 化验：没写日期的用这次就诊的日期；同一天同一项已经有的默认不勾（勾上 = 改成新读到的数）
-    (sc === "all" ? X.labs : []).push(...r.labs.map(x => { const d = x.day || dayKey(X.ts), seen = !!labSeen(d, x.name);
+    (sc === "all" ? X.labs : []).push(...r.labs.map(convRead).map(x => { const d = x.day || dayKey(X.ts), seen = !!labSeen(d, x.name);
       return { on: !seen, seen, day: d, name: x.name, value: String(x.value), unit: x.unit || "", lo: x.lo ?? "", hi: x.hi ?? "" }; }));
     const skip = [...X.vaccines, ...X.meds, ...X.milestones, ...X.rows, ...X.labs].filter(v => v.seen).length;
     // 这一个入口用不上的内容（比如在疫苗里读到了化验）：不放进表，提醒一下可以用成长首页的「AI 综合录入」一起存
@@ -704,7 +711,7 @@ function lbRow(attr, label, v, unitDef){
 function drawLb(){
   if (!LB) return;
   const g = LB.panel, items = Object.entries(LABS).filter(([, x]) => x.group === g), n = lbTotal();
-  const rows = items.map(([c, x]) => lbRow(`data-lbk="${esc(c)}"`, esc(locale() === "en" ? x.en : t(x.name)), LB.vals[c] || {}, x.unit)).join("")
+  const rows = items.map(([c, x]) => lbRow(`data-lbk="${esc(c)}"`, esc(locale() === "en" ? x.en : t(x.name)), LB.vals[c] || {}, labUnit(c, isUS() ? "us" : "metric"))).join("")
     + (g === "other" ? LB.extra.map((v, i) => lbRow(`data-lbx="${i}"`, "", v, "")).join("") : "");
   const shep = `https://dev-hyang.github.io/shepherd/#/health/labs?who=${encodeURIComponent(subj())}&new=lab`;   // 直接打开牧羊人里这个孩子的「录入化验」（牧羊人 2026-11-16.2 起）
   $("#sheetIn").innerHTML = `${head(`🧪 ${esc(t("录入化验"))}`)}
@@ -745,7 +752,7 @@ async function lbRead(){
     let skipped = 0;
     for (const x of r.labs) {
       if (dayOf(x) !== best) { skipped++; continue; }
-      const code = LAB_BY_NAME.get(labNorm(x.name)), v = { value: String(x.value), unit: x.unit || (code ? LABS[code].unit : ""), ref_low: x.lo ?? "", ref_high: x.hi ?? "" };
+      const cx = convRead(x), code = labCodeOf(x.name), v = { value: String(cx.value), unit: cx.unit || (code ? labUnit(code, isUS() ? "us" : "metric") : ""), ref_low: cx.lo ?? "", ref_high: cx.hi ?? "" };
       if (code) LB.vals[code] = v; else LB.extra.push({ name: x.name, ...v });
     }
     if (best <= today) LB.day = best;
@@ -760,7 +767,7 @@ async function saveLb(){
   if (!LB.day) { toast(t("请填日期")); return; }
   if (LB.day > dayKey(Date.now())) { toast(t("日期不能晚于今天")); return; }
   const out = [];
-  for (const [c, v] of Object.entries(LB.vals)) if (lbFilled(v) && LABS[c]) out.push({ code: c, name: "", value: +v.value, unit: (v.unit ?? LABS[c].unit) || "", ref_low: numOr(v.ref_low), ref_high: numOr(v.ref_high) });
+  for (const [c, v] of Object.entries(LB.vals)) if (lbFilled(v) && LABS[c]) out.push({ code: c, name: "", value: +v.value, unit: (v.unit ?? labUnit(c, isUS() ? "us" : "metric")) || "", ref_low: numOr(v.ref_low), ref_high: numOr(v.ref_high) });
   for (const v of LB.extra.filter(lbFilled)) {
     const nm = String(v.name || "").trim(); if (!nm) { toast(t("「其他」里填了结果的项目要写名字")); return; }
     const code = LAB_BY_NAME.get(labNorm(nm)) || "";

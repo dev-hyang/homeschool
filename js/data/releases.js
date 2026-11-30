@@ -2,6 +2,10 @@
    每次推送：改 js/core/config.js 的 APP_VERSION，并在最上面加一条同版本号的记录（最新在前）。
    写给家长看：一句话简介 + 1–4 条短要点，不写技术词。k：new 新功能 / better 改进 / fix 修复。 */
 export const RELEASES = [
+  { v: "2026-11-29.2", title: { zh: "中文化验单自动换算单位", en: "Chinese lab reports are converted to your units" }, items: [
+    { k: "fix", zh: "AI 录入化验 / 体检时，中文单子上的 mmol/L、µmol/L、g/L 等会按成长页的单位设置（美制 / 公制）自动换算数值和参考范围。", en: "When AI reads a lab report or checkup, Chinese-style units (mmol/L, µmol/L, g/L…) are converted to your unit setting, values and reference ranges alike." },
+    { k: "better", zh: "能认出更多中文化验项目名（甘油三酯、肌酐、谷丙转氨酶等）。", en: "Recognizes more Chinese test names." }
+  ] },
   { v: "2026-11-29.1", title: { zh: "内部整理（界面和用法不变）", en: "Behind-the-scenes tidy-up (no change to how it looks or works)" }, items: [
     { k: "better", zh: "同步了下拉框的内部小改动；界面和操作都和上一版一样。", en: "Synced a small internal change to dropdowns; nothing changes in how the app looks or works." }
   ] },
