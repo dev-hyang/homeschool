@@ -2,6 +2,11 @@
    每次推送：改 js/core/config.js 的 APP_VERSION，并在最上面加一条同版本号的记录（最新在前）。
    写给家长看：一句话简介 + 1–4 条短要点，不写技术词。k：new 新功能 / better 改进 / fix 修复。 */
 export const RELEASES = [
+  { v: "2026-12-04.1", title: { zh: "新增「我的 → 姐妹站点」页，按 homeworks / sideworks 分组", en: "New Me → Sister sites page, grouped as homeworks / sideworks" }, items: [
+    { k: "new", zh: "我的 → 姐妹站点：一个单独的页面，按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点的链接。", en: "Me → Sister sites: a page of its own listing every site in two groups, homeworks (family apps) and sideworks (side projects)." },
+    { k: "better", zh: "右上角的应用切换里不再有「稻种账本」（它归到 sideworks 了），在姐妹站点页里还能找到。", en: "Rice Seed Ledger no longer appears in the top-right app switcher (it now lives in sideworks); find it on the Sister sites page." },
+    { k: "better", zh: "原来「我的」页底部的姐妹应用列表，换成一行进入新页面的入口。", en: "The sister-app list at the bottom of Me is now a single row that opens the new page." },
+  ] },
   { v: "2026-11-29.3", title: { zh: "内部整理（界面和用法不变）", en: "Behind-the-scenes tidy-up (no change to how it looks or works)" }, items: [
     { k: "better", zh: "同步了化验换算的内部小改动；界面和操作都和上一版一样。", en: "Synced a small internal change to lab conversion; nothing changes in how the app looks or works." }
   ] },

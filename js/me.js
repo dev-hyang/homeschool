@@ -1,6 +1,7 @@
-import { APP_VERSION, SISTER_APPS, THIS_APP } from "./core/config.js";
+import { APP_VERSION } from "./core/config.js";
 import { aiIcon } from "./ask.js";
-import { t, tc } from "./core/i18n.js";
+import { t, tc, locale } from "./core/i18n.js";
+import { sisterSitesHTML } from "./shared/sister-sites.js";
 import { S, ageText, childName } from "./core/state.js";
 import { esc } from "./core/util.js";
 import { releasePageHTML } from "./releases-ui.js";
@@ -15,7 +16,6 @@ function viewMe(){
   const ready = S.cloud === "ready" && S.hs.loaded;
   const who = ready ? t("{name} · {age}", { name: esc(childName()), age: esc(ageText()) }) : S.cloud === "signedout" ? t("还没登录") : S.cloud === "nofamily" ? t("还没加入家庭") : "";
   const row = mrow;
-  const link = (a) => `<a class="ui-row mrow" href="${a.url}"><span class="mi" aria-hidden="true">↗</span><span class="mt"><b>${esc(t(a.name))}</b><small>${esc(tc(a.desc))}</small></span><span class="ui-chev" aria-hidden="true">›</span></a>`;
   return `
   <h2>${t("我的")}${who ? ` <span class="small muted" style="font-family:var(--f-body);font-weight:400">${who}</span>` : ""}</h2>
   <div class="panel mlist">
@@ -27,12 +27,10 @@ function viewMe(){
     ${row('data-tab="me-print"', t("打印"), t("今日页、本周、本月：不想一直看手机，打一张贴在冰箱上"), "🖨")}
     ${row('data-act="about"', t("介绍"), t("设计思路、每页用法、节奏怎么把握"), "✎")}
     ${row('data-tab="me-releases"', t("发布日志"), t("每次更新了什么"), "📰")}
+    ${row('data-tab="me-sites"', t("姐妹站点"), t("homeworks 和 sideworks 里的其他站点"), "🔗")}
   </div>
 
 
-  <h2>${t("姊妹应用")}</h2>
-  <div class="panel mlist">${SISTER_APPS.filter(a => a.id !== THIS_APP).map(link).join("")}</div>
-  <p class="small muted">${t("同一个账号、同一个家庭，四个站点互通。")}</p>
   <p class="small muted" style="margin-top:24px">${t("家庭学堂")} · <button type="button" class="verlink" data-tab="me-releases" aria-label="${esc(`${t("发布日志")} · ${t("版本")} ${APP_VERSION}`)}" title="${esc(t("发布日志"))}">${t("版本")} ${APP_VERSION}</button></p>`;
 }
 
@@ -53,4 +51,7 @@ function viewReleases(){
   return releasePageHTML();
 }   // 函数声明：views.js 和 me.js 互相 import，const 在 VIEWS 建表时还没初始化
 
-export { viewMe, viewPrintHub, viewReleases, mrow };
+/* 姐妹站点：「我的」下的子页；内容由 js/shared/sister-sites.js 生成（homeworks / sideworks 两组） */
+function viewSites(){ return sisterSitesHTML({ current: "homeschool", lang: locale() }); }
+
+export { viewMe, viewPrintHub, viewReleases, viewSites, mrow };

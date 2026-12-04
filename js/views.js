@@ -5,7 +5,7 @@ import * as langSwitcher from "./shared/lang-switcher.js";
 import { watchFormMenus } from "./shared/ui-form.js"; watchFormMenus();   // 表单页头 ⋯ 菜单：点外面 / Esc 关上
 import { watchActs } from "./shared/ui-acts.js"; watchActs();   // 按钮条：取消靠前、主按钮靠后（shared/ui.css 的 ui-acts）
 import { initInputSuggest } from "./shared/ui-suggest.js"; initInputSuggest();   // 可输入的下拉（input + datalist）：电脑上换成统一的建议面板，触屏用原生（shared/ui-suggest.js）
-import { viewMe, viewPrintHub, viewReleases } from "./me.js";
+import { viewMe, viewPrintHub, viewReleases, viewSites } from "./me.js";
 import { printViewHTML } from "./print.js";
 import { LOCALES, locale, t } from "./core/i18n.js";
 import { S, ageText, child, monthsOf } from "./core/state.js";
@@ -34,10 +34,10 @@ import { TOPICS, TOPIC_IDS } from "./data/growth-topics.js";
 const TAB_LABELS = { today: "今天", course: "课程", growth: "成长", resources: "资源", me: "我的" };
 // 子页 → 所属页：顶上一条完整路径（‹ 我的 / 报告），底部仍高亮所属的页签。咩咩咩从哪进就以哪为父页（S.from 记录）
 const PARENT = { "course-units": "course", "course-scope": "course", "course-goals": "course", "res-ideas": "resources", "res-library": "resources", calendar: "course", "cal-routines": "calendar", reports: "me", law: "me", ask: "me",
-  "res-scriptures": "resources", "res-sources": "resources", "res-music": "resources", flows: "resources", "flow-conflict": "flows", "flow-emotion": "flows", "flow-trend": "flows", "me-print": "me", "me-releases": "me",
+  "res-scriptures": "resources", "res-sources": "resources", "res-music": "resources", flows: "resources", "flow-conflict": "flows", "flow-emotion": "flows", "flow-trend": "flows", "me-print": "me", "me-releases": "me", "me-sites": "me",
   bedtime: "flows", sleep: "growth", "bt-flow": "bedtime", "bt-songs": "res-music", "bt-texts": "bedtime", "bt-readings": "bedtime", "bt-logs": "bedtime", "bt-cases": "bedtime" };
 const PAGE_LABELS = { "course-units": "单元与课时", "course-scope": "年度范围", "course-goals": "学习目标", "res-ideas": "日常点子", "res-library": "资源库", calendar: "日历", "cal-routines": "周例行", reports: "报告", law: "法规", ask: "咩咩咩",
-  "res-scriptures": "经文卡库", "res-sources": "参考来源", flows: "定制流程", "flow-conflict": "冲突管理", "flow-emotion": "情绪管理", "flow-trend": "趋势与分析", "me-print": "打印", "me-releases": "发布日志",
+  "res-scriptures": "经文卡库", "res-sources": "参考来源", flows: "定制流程", "flow-conflict": "冲突管理", "flow-emotion": "情绪管理", "flow-trend": "趋势与分析", "me-print": "打印", "me-releases": "发布日志", "me-sites": "姐妹站点",
   bedtime: "睡前安然", sleep: "睡眠", "bt-flow": "流程", "bt-songs": "全部歌曲", "res-music": "音乐", "bt-texts": "带领词", "bt-readings": "睡前经文", "bt-logs": "记录", "bt-cases": "状况与应对" };
 // 成长的第 2 层：每个主题一页（js/data/growth-topics.js），面包屑回到成长
 for (const id of TOPIC_IDS) { PARENT[id] = "growth"; PAGE_LABELS[id] = TOPICS[id].label; }
@@ -59,7 +59,7 @@ function crumbHTML(tab, tail){   // tail：当前页不是页签（比如打印�
 }
 const CORE_TABS = new Set(["course", "growth", "resources", "calendar", "me", "flows", "bedtime", "flow-conflict", "flow-emotion", "flow-trend", "ask"]);
 const VIEWS = { ask: viewAsk, today: viewToday, course: viewCourse, "course-units": viewUnits, "course-scope": viewScope, "course-goals": viewGoals, resources: viewResources, "res-ideas": viewIdeas, "res-library": viewLibrary, calendar: viewRoutines, "cal-routines": viewCalRoutines, law: viewLaw, reports: viewReports, me: viewMe,
-  "res-scriptures": viewScriptures, "res-sources": viewSources, flows: viewFlows, "flow-conflict": viewConflict, "flow-emotion": viewEmotion, "flow-trend": viewTrend, "me-print": viewPrintHub, "me-releases": viewReleases,
+  "res-scriptures": viewScriptures, "res-sources": viewSources, flows: viewFlows, "flow-conflict": viewConflict, "flow-emotion": viewEmotion, "flow-trend": viewTrend, "me-print": viewPrintHub, "me-releases": viewReleases, "me-sites": viewSites,
   bedtime: viewBedtime, sleep: viewSleep, growth: viewGrowth, "gr-lab": labItemView, ...Object.fromEntries(TOPIC_IDS.map(id => [id, () => topicView(id)()])), "bt-flow": viewFlow, "bt-songs": viewSongs, "res-music": viewMusic, "bt-texts": viewTexts, "bt-readings": viewReadings, "bt-logs": viewLogs, "bt-cases": viewCases };
 /* 网址记住当前页（#/gr-size，子页的来路带在 ?from= 里）：刷新、收藏、发给家人后还停在这一页。
    只用 replaceState，不往浏览器历史里加条目（返回仍由「‹ 返回」/ 面包屑管，弹出层、打印页的历史条目不受影响）。
