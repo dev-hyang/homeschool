@@ -87,7 +87,7 @@ function viewGrowth(){
       <div class="panel mlist">${rows.join("")}</div></section>`;
   };
   return `<h2 class="gr-title">${esc(t("{n}的成长", { n: childName() }))} <span class="small muted">${esc(ageText())}</span></h2>
-    ${reviewHTML()}${status}${SECTIONS.map(sec).join("")}<p class="small muted gr-foot">${pullButtonHTML()}</p>`;
+    ${reviewHTML()}${status}<div class="gr-hub">${SECTIONS.map(sec).join("")}</div><p class="small muted gr-foot">${pullButtonHTML()}</p>`;
 }
 const hubRow = (attr, icon, title, desc) => `<button type="button" class="ui-row mrow" ${attr}><span class="mi" aria-hidden="true">${icon}</span><span class="mt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</span><span class="ui-chev" aria-hidden="true">›</span></button>`;
 function topicHasData(id){ const x = TOPICS[id]; if (!x.metrics) return false; const p = periods(30); return x.metrics.some(k => hasData(k, ...p.cur) || hasData(k, ...p.prev)); }
@@ -120,7 +120,7 @@ function viewTopic(id){
   const adds = (x.add || []).map(tileById).filter(Boolean).map((tl, i) => `<button type="button" class="ui-btn" data-size="sm" data-tone="${i ? "ghost" : "primary"}" data-act="ql-new" data-id="${tl.id}">＋ ${t(tl.label)}</button>`).join("");
   const extra = id === "gr-night" ? nightBlock(days) : id === "gr-class" ? classBlock(days) : "";
   return `<div class="gr-top">${range}<div class="gr-adds">${adds}</div></div>
-    ${trendSection(id, x, days)}${extra}${recordsSection(id, x, days)}<p class="small muted gr-foot">${pullButtonHTML()}</p>`;
+    <div class="wide-2"><div>${trendSection(id, x, days)}${extra}</div>${recordsSection(id, x, days)}</div><p class="small muted gr-foot">${pullButtonHTML()}</p>`;
 }
 /* ---- 同一块里的上一个 / 下一个主题：电脑上页面底部两个按钮；手机上在页面上左右滑也能换（js 在下面） ---- */
 const siblings = id => Object.keys(TOPICS).filter(k => TOPICS[k].sec === (TOPICS[id] || {}).sec);

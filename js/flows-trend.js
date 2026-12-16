@@ -2,7 +2,7 @@ import { SB } from "./core/auth.js";
 import { selectAll } from "./core/paged.js";
 import { t, tc } from "./core/i18n.js";
 import { S, ageMonths, ageText, ownerOf } from "./core/state.js";
-import { D, dayKey, esc, toast } from "./core/util.js";
+import { D, chartW, dayKey, esc, secGrid, toast } from "./core/util.js";
 import { CONFLICTS, SIDES, STAGE_NAME, bandOf, contentFor } from "./data/flows.js";
 import { EMOTIONS } from "./data/emotions.js";
 import { aiIcon, askAbout } from "./ask.js";
@@ -202,8 +202,9 @@ const inB = (b, date) => date >= b.from && date <= b.to;
 
 /** 时间点图：每个晚上一个点；做了睡前流程的是实心金点，没做的是空心点；虚线是平均 */
 function timeDots(title, pts, dates, fmt){
+  pts = pts.filter(p => dates.includes(p.date));   // 范围外的那一晚没有横坐标，不画
   if (!pts.length) return `<p class="small muted">${t("小月亮里还没有这段时间的夜间睡眠记录。记几天睡眠（开始和醒来），这里就能和睡前流程对照。")}</p>`;
-  const W = 300, H = 140, L = 36, Bm = 22, T = 8, R = 8, vs = pts.map(p => p.v), lo = Math.floor((Math.min(...vs) - 20) / 60) * 60, hi = Math.max(lo + 120, Math.ceil((Math.max(...vs) + 20) / 60) * 60);
+  const W = chartW(300), H = W > 300 ? 200 : 140, L = 36, Bm = 22, T = 8, R = 8, vs = pts.map(p => p.v), lo = Math.floor((Math.min(...vs) - 20) / 60) * 60, hi = Math.max(lo + 120, Math.ceil((Math.max(...vs) + 20) / 60) * 60);
   const n = dates.length, X = i => L + (n <= 1 ? 0.5 : i / (n - 1)) * (W - L - R), Y = v => T + (v - lo) / (hi - lo) * (H - T - Bm);
   const grid = []; for (let v = lo; v <= hi; v += 60) grid.push(`<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="ch-tick">${fmt(v)}</text>`);
   const idx = new Map(dates.map((d, i) => [d, i])), line = pts.map((p, k) => `${k ? "L" : "M"}${X(idx.get(p.date)).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" "), mean = avg(vs);
@@ -232,7 +233,7 @@ function viewTrend(){
     <div class="ui-acts btns" style="margin-top:10px"><button class="ui-btn" data-size="sm" data-tone="primary" data-act="tr-ask">${aiIcon(16)} ${t("让咩咩咩分析最近的记录")}</button></div><p style="margin:8px 0 0">${pullButtonHTML()}</p>
     <p class="small muted" style="margin:8px 0 0">${B.loaded ? t("睡眠来自小月亮的记录，要补记或修改到「睡眠」页；睡前流程和冲突是这里记的。点分析会带着这一页的摘要去问咩咩咩，「会发送什么」里能看到原文。") + ` <button type="button" class="bt-more" data-tab="sleep" data-from="flow-trend">${t("睡眠")} ›</button>` : B.loading ? t("正在读取小月亮的记录…") : B.err ? t("读不到小月亮的记录：") + esc(B.err) : ""}</p></div>
 
-  <h2>${t("入睡时间")}</h2><div class="panel">${timeDots(t("入睡时间"), nights.map(n => ({ date: n.date, v: n.bed, on: on.has(n.date) })), dates, bedClock)}</div>
+  ${secGrid(`  <h2>${t("入睡时间")}</h2><div class="panel">${timeDots(t("入睡时间"), nights.map(n => ({ date: n.date, v: n.bed, on: on.has(n.date) })), dates, bedClock)}</div>
   <h2>${t("起床时间")}</h2><div class="panel">${timeDots(t("起床时间"), nights.map(n => ({ date: n.date, v: n.wake, on: on.has(n.date) })), dates, clockOfDay)}</div>
   <h2>${t("做了睡前流程 vs 没做")}</h2>
   <div class="panel">${withR.length || without.length ? `<div class="scroll-x"><table><thead><tr><th></th><th class="num">${t("做了")}</th><th class="num">${t("没做")}</th></tr></thead><tbody>
@@ -243,7 +244,7 @@ function viewTrend(){
   <h2>${t("睡前流程完成")}</h2><div class="panel">${bars(bk.map(b => ({ label: b.label, value: logs.filter(l => inB(b, l.date)).length, color: "var(--sage)" })), { title: t("睡前流程完成") })}<p class="small muted" style="margin:0">${days <= 14 ? t("每天一格") : t("每周一格（按周起始日标日期）")}</p></div>
   <h2>${t("冲突次数与结果")}</h2><div class="panel">${evs.length ? stack(bk.map(b => { const e = evs.filter(x => inB(b, x.date)); return { label: b.label, segs: [{ name: t("平静下来"), value: e.filter(x => x.outcome === "calm").length, color: "var(--sage)" }, { name: t("勉强过去"), value: e.filter(x => x.outcome === "partly").length, color: "var(--honey)" }, { name: t("没用或更糟"), value: e.filter(x => ["none", "worse"].includes(x.outcome)).length, color: "var(--rose)" }, { name: t("没记结果"), value: e.filter(x => !x.outcome).length, color: "var(--line)" }] }; }), { title: t("冲突次数与结果") }) + `<p class="legend-line"><span><i style="background:var(--sage)"></i>${t("平静下来")}</span><span><i style="background:var(--honey)"></i>${t("勉强过去")}</span><span><i style="background:var(--rose)"></i>${t("没用或更糟")}</span></p><p class="small muted" style="margin:0">${t("平静下来 {a} / {b} 次", { a: calm, b: evs.length })}</p>` : `<p class="small muted" style="margin:0">${t("这段时间没有冲突记录。")}</p>`}</div>
   <h2>${t("大人的状态")}</h2><div class="panel">${parentRows.length ? stack(parentRows, { title: t("大人的状态") }) + legend(parentNames) + `<p class="small muted" style="margin:6px 0 0">${t("大人情绪升高（有点急 / 提高了声音 / 发了脾气）共 {n} 次。看到它变多，先照顾自己：换人接手、休息，再回来修复。", { n: heated })}</p>` : `<p class="small muted" style="margin:0">${t("记录时选一下「大人当时的状态」，这里就能看到趋势。")}</p>`}</div>
-  <h2>${t("孩子的状态")}</h2><div class="panel">${childRows.length ? stack(childRows, { title: t("孩子的状态") }) + legend(childNames) : `<p class="small muted" style="margin:0">${t("记录时选一下「孩子当时的状态」，这里就能看到分布。")}</p>`}</div>
+  <h2>${t("孩子的状态")}</h2><div class="panel">${childRows.length ? stack(childRows, { title: t("孩子的状态") }) + legend(childNames) : `<p class="small muted" style="margin:0">${t("记录时选一下「孩子当时的状态」，这里就能看到分布。")}</p>`}</div>`)}
   <p class="small muted">${t("每个点和色块都带数字或提示；颜色之外还有文字图例。")}</p>`;
 }
 

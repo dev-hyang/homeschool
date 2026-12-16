@@ -88,7 +88,7 @@ function viewUnits(){
       <div class="ui-acts btns" style="margin-top:8px">${toggle}<button class="chip" data-act="lesson-add" data-uid="${esc(u.id)}">＋ ${t("课时")}</button></div></div>`; };
   return `<h2>${t("单元与课时")} · ${esc(childName())}</h2>
   ${subjectChips(mine, sj)}
-  ${units.length ? units.map(unitCard).join("") : `<div class="empty">${t("「{s}」还没有单元。", { s: SUBJECTS[sj].label })}</div>`}
+  ${units.length ? `<div class="card-grid">${units.map(unitCard).join("")}</div>` : `<div class="empty">${t("「{s}」还没有单元。", { s: SUBJECTS[sj].label })}</div>`}
   ${nextHTML(sj, cid, units)}
   <div class="ui-acts btns"><button class="ui-btn" data-tone="ghost" data-act="unit-add">＋ ${t("自己写单元")}</button><button class="ui-btn" data-tone="ghost" data-act="outline-import">${t("粘贴教材目录")}</button>${mine.length ? "" : `<button class="ui-btn" data-tone="primary" data-act="gen-round">${t("生成本阶段第一轮（七个领域各一个单元）")}</button>`}</div>
   <p class="small muted" style="margin-top:8px">${t("每课时的“信仰连接”是一句话，提醒这一课和圣经的关联。“排到今天”会生成一条今日任务，勾完任务课时自动完成。给单元填“预计几周”后会按周例行推算应完成多少。")}</p>`;
@@ -112,9 +112,9 @@ function viewGoals(){
   const cid = S.childId, goals = myGoals(cid), pg = paged("goals", goals);
   return `<h2>${t("学习目标")} · ${esc(childName())}</h2>
   <div class="panel">
-    ${goals.length ? pg.rows.map(g => `<div class="task ${g.achieved_on ? "done" : ""}"><span class="bar" style="background:${subject(g.area).color}"></span>
+    ${goals.length ? `<div class="list-2">` + pg.rows.map(g => `<div class="task ${g.achieved_on ? "done" : ""}"><span class="bar" style="background:${subject(g.area).color}"></span>
       <button class="main" data-act="goal-edit" data-gid="${esc(g.id)}"><span class="title">${esc(tb(g.title))}</span><span class="meta">${esc(subject(g.area).short)}${g.achieved_on ? ` · ${t("达成于 {d}", { d: esc(g.achieved_on) })}` : g.target_on ? ` · ${t("目标 {d}", { d: esc(g.target_on) })}` : ""}${g.evidence ? ` · ${esc(tb(g.evidence))}` : ""}</span></button>
-      <span class="acts"><button class="iconbtn ${g.achieved_on ? "" : "ok"}" data-act="goal-toggle" data-gid="${esc(g.id)}" aria-label="${g.achieved_on ? t("撤销达成") : t("标记达成")}">${g.achieved_on ? "↺" : "✓"}</button></span></div>`).join("") + pg.more
+      <span class="acts"><button class="iconbtn ${g.achieved_on ? "" : "ok"}" data-act="goal-toggle" data-gid="${esc(g.id)}" aria-label="${g.achieved_on ? t("撤销达成") : t("标记达成")}">${g.achieved_on ? "↺" : "✓"}</button></span></div>`).join("") + `</div>` + pg.more
       : `<p class="muted">${t("还没有目标。学前阶段用清单而不是考试。")}</p>`}
     <div class="ui-acts btns" style="margin-top:8px"><button class="ui-btn" data-tone="ghost" data-act="goal-add">＋ ${t("目标")}</button>${goals.length ? "" : Object.entries(GOAL_TEMPLATES).map(([k, g]) => `<button class="ui-btn" data-tone="ghost" data-act="goal-template" data-tpl="${k}">${t("套用：")}${tc(g.name)}</button>`).join("")}</div>
   </div>`;

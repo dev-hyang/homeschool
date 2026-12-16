@@ -109,11 +109,11 @@ th{font-weight:500;color:var(--muted);font-size:13px}
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
 nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-nav.tabs button[hidden]{display:none}
-nav.tabs button{background:none;border:0;padding:8px 0 10px;min-height:56px;cursor:pointer;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs button i{font-style:normal;font-size:20px}
-nav.tabs button[aria-current="page"]{color:var(--slate);font-weight:700}
-nav.tabs button[aria-current="page"] i{transform:translateY(-1px)}
+nav.tabs .in > button[hidden]{display:none}
+nav.tabs .in > button{background:none;border:0;padding:8px 0 10px;min-height:56px;cursor:pointer;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs .in > button i{font-style:normal;font-size:20px}
+nav.tabs .in > button[aria-current="page"]{color:var(--slate);font-weight:700}
+nav.tabs .in > button[aria-current="page"] i{transform:translateY(-1px)}
 
 /* sheet → full-screen page in normal flow (same reasoning as baby-log: nothing floats over iOS toolbars) */
 dialog.sheet{position:static;display:none;inset:auto;transform:none;margin:0 auto;width:100%;max-width:720px;max-height:none;overflow:visible;border:0;padding:0;background:var(--bg);color:var(--ink)}

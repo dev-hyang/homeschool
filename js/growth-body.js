@@ -4,7 +4,7 @@ import { LS_PREFIX } from "./core/config.js";
 import { locale, t } from "./core/i18n.js";
 import { selectAll } from "./core/paged.js";
 import { S, ageMonths, childName, ownerOf } from "./core/state.js";
-import { $, D, dayKey, esc, toast } from "./core/util.js";
+import { $, D, chartW, dayKey, esc, toast } from "./core/util.js";
 import { EXTRA, EXTRA_KEYS, INTAKE_SYSTEM, VAX_NAMES, extraParts, mergeInto, placeText, parseIntake, sameEntry, sameVisit, vaxForm } from "./intake-lib.js";
 import { attachHTML, attachHas, attachPayload, attachReset } from "./attach.js";
 import { closeSheet, head, openForm, showSheet } from "./sheet.js";
@@ -119,7 +119,7 @@ function labSpark(rows){
 }
 /** 单项走势图：参考范围画成一条底色带（取最新一次的范围），每个点按它自己那次的范围着色 */
 function labChart(rows){
-  const W = 320, Hh = 160, L = 38, R = 10, T = 12, B = 26, last = rows[rows.length - 1], lo0 = last.ref_low != null ? +last.ref_low : null, hi0 = last.ref_high != null ? +last.ref_high : null;
+  const W = chartW(320), Hh = W > 320 ? 220 : 160, L = 38, R = 10, T = 12, B = 26, last = rows[rows.length - 1], lo0 = last.ref_low != null ? +last.ref_low : null, hi0 = last.ref_high != null ? +last.ref_high : null;
   const vals = rows.map(r => +r.value), all = [...vals, ...(lo0 != null ? [lo0] : []), ...(hi0 != null ? [hi0] : [])];
   let mn = Math.min(...all), mx = Math.max(...all); const pad = (mx - mn || Math.abs(mx) || 1) * 0.12; mn -= pad; mx += pad;
   const ts = rows.map(r => new Date(String(r.day).slice(0, 10) + "T12:00:00").getTime()), t0 = ts[0], t1 = ts[ts.length - 1];

@@ -130,7 +130,7 @@ function listHTML(){
   const html = groups.map(({ kn, own }) => {
     const rows = own.filter(s => vis.has(s)); if (!rows.length) return "";
     const c = Object.fromEntries(Object.keys(ST).map(x => [x, own.filter(s => statusOf(s, cid) === x).length]));
-    return `<details class="lib-group" open><summary><b>${t(kn)}</b> <span class="small muted">${t("{n} 张", { n: own.length })} · ${Object.keys(ST).filter(x => c[x]).map(x => `${t(ST[x].name)} ${c[x]}`).join(" · ")}</span></summary>${rows.map(s => cardHTML(s, cid, day, name, pool)).join("")}</details>`;
+    return `<details class="lib-group" open><summary><b>${t(kn)}</b> <span class="small muted">${t("{n} 张", { n: own.length })} · ${Object.keys(ST).filter(x => c[x]).map(x => `${t(ST[x].name)} ${c[x]}`).join(" · ")}</span></summary><div class="card-grid">${rows.map(s => cardHTML(s, cid, day, name, pool)).join("")}</div></details>`;
   }).join("") + pg.more;
   return { n: list.length, html };
 }

@@ -1,4 +1,4 @@
-import { esc } from "./core/util.js";
+import { chartW, esc } from "./core/util.js";
 
 /* ============ 轻量 SVG 图表（经文卡库用）：环形图、横向堆叠条、竖条、记忆曲线 ============
    颜色走 CSS 变量，深浅色都跟着变；每个色块旁都有数字和文字图例，不靠颜色单独传达信息。
@@ -37,7 +37,7 @@ function stack(rows, { title = "" } = {}){
 
 /** 竖条：items: [{ label, value, color, drill }]；value 为 0 的画一条细线，标签在下面，数字在上面 */
 function bars(items, { title = "", height = 110 } = {}){
-  const max = Math.max(1, ...items.map(x => x.value)), W = 300, n = items.length, gap = 6, bw = (W - gap * (n + 1)) / n, base = height + 16;
+  const max = Math.max(1, ...items.map(x => x.value)), W = chartW(300), n = items.length, gap = 6, bw = (W - gap * (n + 1)) / n, base = height + 16;
   const g = items.map((x, i) => {
     const h = Math.max(x.value ? 3 : 1, x.value / max * height), x0 = gap + i * (bw + gap), label = `${x.label}：${x.value}`;
     return `<g${hit(x.drill && x.value ? x.drill : "", label)}><rect x="${x0.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${x.color}"><title>${esc(label)}</title></rect>
@@ -51,7 +51,7 @@ function bars(items, { title = "", height = 110 } = {}){
  *  锯齿线 = 按 3 → 7 → 30 → 90 → 180 天复习时的理想曲线（每次复习回到 100%，复习点掉到约 85% 前复习）；点 = 每张已会背的卡现在大概在哪。
  *  curve: [{ day, v }] 折线点；marks 里的 { day, v, label }；ticks 里是横轴要标的天数 */
 function curve(curve, marks, ticks, { title = "" } = {}){
-  const W = 300, H = 130, L = 26, B = 22, T = 8, Rm = 8, maxD = Math.max(...ticks);
+  const W = chartW(300), H = W > 300 ? 190 : 130, L = 26, B = 22, T = 8, Rm = 8, maxD = Math.max(...ticks);
   const X = d => L + Math.sqrt(Math.max(0, d) / maxD) * (W - L - Rm), Y = v => T + (1 - v) * (H - T - B);
   const path = curve.map((p, i) => `${i ? "L" : "M"}${X(p.day).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" ");
   const grid = [1, .85, .5, 0].map(v => `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v === .85 ? "4 3" : "0"}"/><text x="${L - 4}" y="${Y(v) + 3}" text-anchor="end" class="ch-tick">${Math.round(v * 100)}%</text>`).join("");

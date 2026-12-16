@@ -3,6 +3,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const H = 3600e3, D = 86400e3;
+/** 电脑宽屏（和 shell-wide.css 同一个断点）：图表画宽一点，字不会跟着整张图放大 */
+const wideScreen = () => { try { return matchMedia("(min-width: 1100px)").matches; } catch (e) { return false; } };
+const chartW = base => (wideScreen() ? 620 : base);
 const pad = n => String(n).padStart(2, "0");
 const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
@@ -64,4 +67,6 @@ function keepFields(host, paint, { scroll = false } = {}){
   if (scroll && window.scrollY !== y) window.scrollTo(0, y);
 }
 
-export { keepFields, $, esc, newId, H, D, pad, hm, dayKey, startOfDay, weekday, toast, loadJSON, saveJSON };
+/** 一串「<h2> 小标题 + 卡片」按小标题切成一块一块：宽屏排成两栏（.sec-grid，shell-wide.css），窄屏和原来一样 */
+const secGrid = html => `<div class="sec-grid">${html.split(/(?=<h2)/).filter(x => x.trim()).map(x => `<section>${x}</section>`).join("")}</div>`;
+export { wideScreen, chartW, secGrid, keepFields, $, esc, newId, H, D, pad, hm, dayKey, startOfDay, weekday, toast, loadJSON, saveJSON };

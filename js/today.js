@@ -22,18 +22,20 @@ function viewToday(){
   const joinNote = me && me.role === "owner" && np ? `<div class="panel" role="status"><span class="small">${t("{n} 人申请加入家庭，等你批准", { n: np })}</span> <button class="chip" data-act="settings">${t("去批准")}</button></div>` : "";
   // 浏览器直接打印今天页（Ctrl+P / 分享 → 打印）：只留今日敬拜、经文背诵、今日任务；新版本提示、名字卡、大原则、咩咩咩、记一笔收在 .today-extra 里，打印时隐藏（app.css）
   return `
+  <div class="today-extra">${releaseBadgeHTML()}</div>
+  <div class="wide-2 today-cols">
   <div class="today-extra">
-  ${releaseBadgeHTML()}
   ${heroSliderHTML(hero)}
   ${joinNote}
   ${principleHTML("full")}
   <div class="ask-entry"><button class="chip ask-chip" data-tab="ask" data-from="today">${aiIcon(18)} ${t("咩咩咩")}</button><span class="small muted">${t("今天的课怎么调、经文怎么背、孩子不配合怎么办…")}</span></div>
   ${quickHTML()}
   </div>
-  <p class="today-print-h" hidden>${day} · ${esc(weekdayLabel(new Date(now).getDay()))} · ${esc(childName())}</p>
+  <div class="today-main"><p class="today-print-h" hidden>${day} · ${esc(weekdayLabel(new Date(now).getDay()))} · ${esc(childName())}</p>
   ${devotionHTML()}
   ${reviewHTML()}
-  ${tasksHTML(day)}`;
+  </div>
+  <div class="today-tasks">${tasksHTML(day)}</div></div>`;
 }
 
 function devotionHTML(){

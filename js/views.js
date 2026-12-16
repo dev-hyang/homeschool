@@ -29,6 +29,7 @@ import { viewSleep } from "./sleep.js";
 import { topicView, viewGrowth } from "./growth.js";
 import { labItemView } from "./growth-body.js";
 import { TOPICS, TOPIC_IDS } from "./data/growth-topics.js";
+import { syncSideTree } from "./nav-side.js";
 
 /* ============ 渲染 ============ */
 const TAB_LABELS = { today: "今天", course: "课程", growth: "成长", resources: "资源", me: "我的" };
@@ -98,7 +99,7 @@ function renderStatus(){
   renderAppSwitch();
   renderLangSwitch();
   // 底部页签文字
-  document.querySelectorAll("nav.tabs button").forEach(b => { const k = TAB_LABELS[b.dataset.tab]; if (!k) return; const txt = [...b.childNodes].find(n => n.nodeType === 3); if (txt) txt.nodeValue = t(k); else b.append(t(k)); });
+  document.querySelectorAll("nav.tabs .in > button").forEach(b => { const k = TAB_LABELS[b.dataset.tab]; if (!k) return; const txt = [...b.childNodes].find(n => n.nodeType === 3); if (txt) txt.nodeValue = t(k); else b.append(t(k)); });
 }
 // 应用切换（四个姊妹站点共用）：右上角九宫格按钮，宽屏浮层、手机底部抽屉；标题仍是切换孩子。
 // 组件是本应用自己的副本（js/shared/，母版在 home-pantry/shared/），随应用一起打包发布，不再从别的站点运行时加载。
@@ -128,7 +129,9 @@ function render(){
   beforeRender(S.tab);   // 刚进冲突 / 情绪 / 趋势页：先在后台从小月亮拉一次，按钮此时就是灰的
   let cur = S.tab; for (let p = parentOf(cur); p; p = parentOf(p)) cur = p;   // 一路找到所属的底部页签
   const parent = parentOf(S.tab);
-  document.querySelectorAll("nav.tabs button").forEach(b => { if (b.dataset.tab === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs .in > button").forEach(b => { if (b.dataset.tab === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  syncSideTree(cur, S.tab, PARENT, labelOf);   // 宽屏左侧导航栏里，当前页签下面的子页面
+  $("#main").dataset.page = S.tab;   // 宽屏按页面排版用（shell-wide.css）
   const v = VIEWS[S.tab] || viewToday;
   // 法规和“我的”不需要登录也能看；其余要先进家庭。子页顶上有返回所属页的按钮
   trackNav(S.tab);

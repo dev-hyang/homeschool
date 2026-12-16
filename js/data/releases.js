@@ -2,6 +2,12 @@
    每次推送：改 js/core/config.js 的 APP_VERSION，并在最上面加一条同版本号的记录（最新在前）。
    写给家长看：一句话简介 + 1–4 条短要点，不写技术词。k：new 新功能 / better 改进 / fix 修复。 */
 export const RELEASES = [
+  { v: "2026-12-16.1", title: { zh: "电脑上换成宽屏版式：左侧导航栏，内容铺开", en: "A proper wide-screen layout: side navigation and pages that use the space" }, items: [
+    { k: "new", zh: "电脑上，底部的五个页签移到左侧，当前页签下面直接列出它的子页面（成长的每个主题、资源、定制流程……），一点就到。手机上和原来一样。", en: "On a computer the five bottom tabs move to a left sidebar, with the current tab's pages listed right under it (every growth topic, resources, custom flows…). Phones stay the same." },
+    { k: "better", zh: "今天页分两栏：左边孩子卡、记一笔和今日任务，右边敬拜和经文背诵，少滚动。", en: "Today is now two columns: child card, quick log and tasks on the left; worship and memory verses on the right, so there is less scrolling." },
+    { k: "better", zh: "成长首页三块并排；睡眠、趋势与分析的图表、单元卡、经文卡、学习目标都排成两栏；法规、流程这类以读为主的页面收窄，好读。", en: "The three growth sections sit side by side; sleep and trend charts, unit cards, verse cards and goals use two columns; reading pages such as law and flows are kept narrower." },
+    { k: "fix", zh: "趋势与分析的入睡 / 起床时间图里，不再出现画在范围外的点。", en: "The bedtime and wake-up charts no longer draw a stray dot outside the selected range." },
+  ] },
   { v: "2026-12-06.1", title: { zh: "下拉框：手机上分类层级更清楚，多选支持关键词搜索", en: "Dropdowns: clearer category levels on phones; multi-select supports keyword search" }, items: [
     { k: "better", zh: "下拉面板里，分组和层级的缩进在手机上恢复；多选下拉里输入关键词也能找到选项（和爱家小助手同步）。其余界面和用法不变。", en: "Dropdown panels show group and level indents again on phones, and multi-select dropdowns can be searched by keyword (synced with Home Pantry). Nothing else changes." },
   ] },

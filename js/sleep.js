@@ -2,7 +2,7 @@ import { SB } from "./core/auth.js";
 import { selectAll } from "./core/paged.js";
 import { t } from "./core/i18n.js";
 import { S, ageMonths, ageText, ownerOf } from "./core/state.js";
-import { D, H, dayKey, esc, hm, weekday } from "./core/util.js";
+import { D, H, chartW, dayKey, esc, hm, secGrid, weekday } from "./core/util.js";
 import { bedClock, clockOfDay, timeDots } from "./flows-trend.js";
 import { openNewSleep } from "./wake.js";
 import { render } from "./views.js";
@@ -74,7 +74,7 @@ function daily(days){
 
 /** 每天一根柱：夜间（蓝）+ 午睡（金）叠起来，背后浅绿带 = 建议范围；每根柱都带 <title> 文字，读屏能读 */
 function sleepBars(dates, by, rec){
-  const W = 300, Ht = 150, Lm = 26, Bm = 20, T = 6, R = 4;
+  const W = chartW(300), Ht = W > 300 ? 220 : 150, Lm = 26, Bm = 20, T = 6, R = 4;
   const tot = d => (by[d] ? by[d].night + by[d].nap : 0) / H;
   const top = Math.max(rec ? rec[1] + 2 : 14, Math.ceil(Math.max(0, ...dates.map(tot)) + 1));
   const n = dates.length, slot = (W - Lm - R) / n, bw = Math.max(3, slot * 0.7), Y = h => T + (1 - h / top) * (Ht - T - Bm);
@@ -92,7 +92,7 @@ function sleepBars(dates, by, rec){
     <p class="legend-line"><span><i style="background:var(--sky)"></i>${t("夜间睡眠")}</span><span><i style="background:var(--honey)"></i>${t("午睡")}</span>${rec ? `<span><i style="background:var(--sage);opacity:.35"></i>${t("建议 {a}–{b} 小时", { a: rec[0], b: rec[1] })}</span>` : ""}</p></figure>`;
 }
 
-function trendHTML(){
+function trendHTML(records){
   const days = L.days, dates = Array.from({ length: days }, (_, i) => dayKey(Date.now() - (days - 1 - i) * D)), by = daily(days), rec = recommend(ageMonths());
   const rows = Object.values(by), nights = rows.filter(x => x.main), napDays = rows.filter(x => x.naps);
   const total = rows.filter(x => x.night).map(x => x.night + x.nap), beds = nights.map(x => bedMin(x.main.ts)), wakes = nights.map(x => wakeMin(x.main.end));
@@ -109,9 +109,9 @@ function trendHTML(){
     ${stat(t("午睡"), `${napDays.length}<small>/${days}</small>`, napDays.length ? `${t("天")} · ${t("平均 {d}", { d: durText(avg(napDays.map(x => x.nap))) })}` : t("天"))}
   </div>
   <p class="small muted" style="margin:8px 0 0">${rec ? t("{age}建议每天睡 {a}–{b} 小时（含午睡，AASM / AAP）。", { age: ageText(), a: rec[0], b: rec[1] }) : ""}${t("入睡时间波动越小越好：每天差不多同一时间上床，比偶尔早睡更有用。")}</p></div>
-  <h2>${t("每天睡了几小时")}</h2><div class="panel">${rows.length ? sleepBars(dates, by, rec) : `<p class="small muted" style="margin:0">${t("这段时间还没有睡眠记录。睡前流程结束会自动记「开始睡」，早上点「唤醒」；也可以在下面补记。")}</p>`}</div>
+  ${secGrid(`<h2>${t("每天睡了几小时")}</h2><div class="panel">${rows.length ? sleepBars(dates, by, rec) : `<p class="small muted" style="margin:0">${t("这段时间还没有睡眠记录。睡前流程结束会自动记「开始睡」，早上点「唤醒」；也可以在下面补记。")}</p>`}</div>
   ${nights.length ? `<h2>${t("入睡时间")}</h2><div class="panel">${timeDots(t("入睡时间"), pts(nights.map(x => [x.date, bedMin(x.main.ts)])), dates, bedClock)}</div>
-  <h2>${t("起床时间")}</h2><div class="panel">${timeDots(t("起床时间"), pts(nights.map(x => [x.date, wakeMin(x.main.end)])), dates, clockOfDay)}</div>` : ""}`;
+  <h2>${t("起床时间")}</h2><div class="panel">${timeDots(t("起床时间"), pts(nights.map(x => [x.date, wakeMin(x.main.end)])), dates, clockOfDay)}</div>` : ""}${records}`)}`;
 }
 
 function listHTML(){
@@ -142,7 +142,7 @@ function viewSleep(){
   const c = S.children.find(k => k.id === S.childId), name = c ? c.name || t("宝宝") : "";
   const status = L.loading && !L.loaded ? `<p class="small muted" role="status">${t("正在读取睡眠记录…")}</p>` : L.err ? `<p class="small muted" role="status">${t("读不到睡眠记录：")}${esc(L.err)} <button type="button" class="chip" data-act="sl-reload">${t("重试")}</button></p>` : "";
   return `<h2>${esc(name ? t("{n}的睡眠", { n: name }) : t("睡眠"))}</h2>${status}
-  ${L.loaded ? `${trendHTML()}<h2>${t("睡眠记录")}</h2><div class="panel">${listHTML()}</div>` : ""}`;
+  ${L.loaded ? `${trendHTML(`<h2>${t("睡眠记录")}</h2><div class="panel">${listHTML()}</div>`)}` : ""}`;
 }
 
 async function sleepAct(act, btn){
