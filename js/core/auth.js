@@ -2,6 +2,8 @@ import { BABY_LOG_URL, SUPABASE_ANON_KEY, SUPABASE_JS, SUPABASE_URL } from "./co
 import { t } from "./i18n.js";
 import { CHILD_KEY, S, setChildren } from "./state.js";
 import { $, esc, toast } from "./util.js";
+import { changePwBtn, emailHTML, initAccount, accountEvent, readRecoveryLink, rememberAccount, resetHTML, resetting } from "../shared/ui-account.js";
+import { openSettings } from "../sheet.js";
 import { attachRealtime, loadAll } from "../hs.js";
 import { runScheduled } from "../backup.js";
 import { refreshSettingsIfOpen, render } from "../views.js";
@@ -15,13 +17,20 @@ const SB = { configured: false, client: null, uid: undefined, channel: null, pen
 const missingCol = e => !!e && (e.code === "42703" || /status|invite_expires_at/i.test(e.message || ""));   // 迁移 022 还没执行：没有这些列
 const fmtDay = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const isOwner = () => !!(S.user && S.members[S.user.id] && S.members[S.user.id].role === "owner");
+/* 邮箱登录 / 忘记密码 / 改密码：表单和流程在 shared/ui-account.js（四个站共用），放在设置里。lastKey 和小月亮同一个：账号是同一个 */
+initAccount({
+  auth: () => SB.client.auth, user: () => S.user, t, esc, toast, lastKey: "xiaoyueliang.v1.acct",
+  redraw: () => refreshSettingsIfOpen(), openReset: () => openSettings(),
+  sharedNote: "小月亮、家庭学堂和牧羊人是同一个账号，密码一起改。"
+});
 const memberName = uid => (S.members[uid] && S.members[uid].name) || t("家人");
 
 function initSupabase(){
   const hp = new URLSearchParams(location.hash.slice(1));
+  readRecoveryLink();   // 是不是从「找回密码」邮件的链接来的
   if (hp.get("error_code")) {
     const code = hp.get("error_code");
-    setTimeout(() => toast(code === "otp_expired" ? t("确认链接已失效：请直接用邮箱和密码登录试试，不行再重新注册") : t("登录链接有问题：") + (hp.get("error_description") || code)), 300);
+    setTimeout(() => toast(code === "otp_expired" ? t("邮件链接已失效或已经用过：先用邮箱和密码登录试试，不行就点「忘记密码」重新发一封") : t("登录链接有问题：") + (hp.get("error_description") || code)), 300);
     history.replaceState(null, "", location.pathname + location.search);
   }
   SB.configured = /^https:\/\/.+/.test(SUPABASE_URL) && !SUPABASE_URL.includes("YOUR-") && !SUPABASE_ANON_KEY.includes("YOUR-");
@@ -33,6 +42,7 @@ function initSupabase(){
     SB.client.auth.onAuthStateChange((_evt, session) => {
       const uid = session?.user?.id || null;
       S.user = session?.user || null;
+      rememberAccount(); accountEvent();
       if (uid === SB.uid) return;
       SB.uid = uid;
       setTimeout(afterAuth, 0); // don't call Supabase inside its own auth callback
@@ -125,18 +135,6 @@ function setupRealtime(){
 }
 function teardownRealtime(){ if (SB.channel && SB.client) { SB.client.removeChannel(SB.channel); SB.channel = null; } }
 
-async function sbAuth(kind){
-  const email = $("#sb_email")?.value.trim(), password = $("#sb_pw")?.value || "";
-  if (!email || password.length < 6) { toast(t("请填写邮箱和至少 6 位的密码")); return; }
-  if (kind === "signup") {
-    const { data, error } = await SB.client.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (error) { toast(t("注册失败：") + (/registered/i.test(error.message) ? t("这个邮箱已注册，直接登录") : error.message)); return; }
-    toast(data.session ? t("注册成功") : t("已注册。请先到邮箱点确认链接，再回来登录"));
-  } else {
-    const { error } = await SB.client.auth.signInWithPassword({ email, password });
-    toast(error ? t("登录失败：邮箱或密码不对") : t("已登录"));
-  }
-}
 async function sbFamily(kind){
   const display = $("#sb_display")?.value.trim() || t("家人");
   const { data, error } = kind === "create"
@@ -155,7 +153,7 @@ async function sbFamily(kind){
   await afterAuth();
 }
 async function sbLogout(){
-  await SB.client.auth.signOut();
+  await SB.client.auth.signOut({ scope: "local" });   // 只退当前设备；默认会把同一账号的所有设备都退出
   try { localStorage.removeItem(CHILD_KEY); } catch (e) {}
   toast(t("已退出"));
 }
@@ -219,11 +217,8 @@ async function sbRename(uid, name){
 function familyHTML(){
   if (!SB.configured) return `<p class="small muted">${t("还没有配置云端：在 js/core/config.js 里填好 Supabase 地址和 key。")}</p>`;
   if (!SB.client) return `<p class="small muted">${t("云端组件还在加载或加载失败。请检查网络后刷新页面。")}</p>`;
-  if (!S.user) return `
-    <p class="small muted">${t("和小月亮是同一个账号。在同一台设备上登录过小月亮的话，刷新一下通常就已经登录了。")}</p>
-    <div class="field"><label for="sb_email">${t("邮箱")}</label><input id="sb_email" type="text" inputmode="email" autocomplete="email"></div>
-    <div class="field"><label for="sb_pw">${t("密码（至少 6 位）")}</label><input id="sb_pw" type="password" autocomplete="current-password"></div>
-    <div class="ui-acts btns"><button class="ui-btn" data-tone="primary" data-act="sb-login">${t("登录")}</button><button class="ui-btn" data-tone="ghost" data-act="sb-signup">${t("注册新账号")}</button></div>`;
+  if (resetting()) return resetHTML();
+  if (!S.user) return `<p class="small muted">${t("和小月亮是同一个账号。在同一台设备上登录过小月亮的话，刷新一下通常就已经登录了。")}</p>${emailHTML()}`;
   if (S.cloud === "pending") return `
     <div role="status"><p><b>${t("等家主批准")}</b></p><p class="small muted">${t("你已用邀请码申请加入这个家庭。家主批准后会自动进入；在那之前看不到任何家里的数据。")}</p></div>
     <div class="ui-acts btns"><button class="ui-btn" data-tone="ghost" data-act="sb-recheck">${t("再查一次")}</button><button class="ui-btn" data-tone="ghost" data-act="sb-cancel-join">${t("取消申请 / 退出")}</button></div>`;
@@ -247,7 +242,7 @@ function familyHTML(){
     ${expLine ? `<p class="small muted" style="margin-top:0">${expLine}</p>` : ""}
     <p class="small muted">${t("家人用同一个邀请码加入后，小月亮和家庭学堂都能一起用。邀请码相当于家门钥匙，只发给信任的人。")}</p>
     ${owner ? `<p class="small muted">${t("你是家主：可以重置邀请码、改家人的称呼、把家人设为家主或移出家庭（比如有人误加入）。")}</p>` : ""}
-    <div class="ui-acts btns"><button class="ui-btn" data-tone="ghost" data-act="sb-logout">${t("退出登录")}</button></div>`;
+    <div class="ui-acts btns">${changePwBtn()}<button class="ui-btn" data-tone="ghost" data-act="sb-logout">${t("退出登录")}</button></div>`;
 }
 
-export { SB, isOwner, memberName, initSupabase, afterAuth, enterFamily, loadChildren, sbAuth, sbFamily, sbLogout, sbResetCode, sbCloseInvite, sbRecheck, sbCancelJoin, sbMember, sbRename, familyHTML };
+export { SB, isOwner, memberName, initSupabase, afterAuth, enterFamily, loadChildren, sbFamily, sbLogout, sbResetCode, sbCloseInvite, sbRecheck, sbCancelJoin, sbMember, sbRename, familyHTML };

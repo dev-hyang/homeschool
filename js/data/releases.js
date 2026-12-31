@@ -2,6 +2,12 @@
    每次推送：改 js/core/config.js 的 APP_VERSION，并在最上面加一条同版本号的记录（最新在前）。
    写给家长看：一句话简介 + 1–4 条短要点，不写技术词。k：new 新功能 / better 改进 / fix 修复。 */
 export const RELEASES = [
+  { v: "2026-12-31.1", title: { zh: "忘记密码可以用邮件找回", en: "Forgot your password? Reset it by email" }, items: [
+    { k: "new", zh: "登录时多了「忘记密码」：收一封邮件，点开就能设新密码；已经登录的，在 设置 里可以直接「修改密码」。", en: "Sign-in now has Forgot password: open the email and set a new one. Already signed in? Use Change password in Settings." },
+    { k: "better", zh: "和小月亮的登录方式统一；几个站是同一个账号，密码一起改。", en: "Sign-in now works the same as in Little Moon; the sites share one account, so the password changes for all." },
+    { k: "fix", zh: "在一台设备上退出，不会再把同一个账号的其他设备也一起退出。", en: "Signing out on one device no longer signs out your other devices on the same account." },
+    { k: "fix", zh: "登录失败会说清真正的原因（密码不对、没网、邮箱没确认…），还可以「显示密码」核对。", en: "A failed sign-in now says why (wrong password, no connection, unconfirmed email…), and you can show the password to check it." },
+  ] },
   { v: "2026-12-16.1", title: { zh: "电脑上换成宽屏版式：左侧导航栏，内容铺开", en: "A proper wide-screen layout: side navigation and pages that use the space" }, items: [
     { k: "new", zh: "电脑上，底部的五个页签移到左侧，当前页签下面直接列出它的子页面（成长的每个主题、资源、定制流程……），一点就到。手机上和原来一样。", en: "On a computer the five bottom tabs move to a left sidebar, with the current tab's pages listed right under it (every growth topic, resources, custom flows…). Phones stay the same." },
     { k: "better", zh: "今天页分两栏：左边孩子卡、记一笔和今日任务，右边敬拜和经文背诵，少滚动。", en: "Today is now two columns: child card, quick log and tasks on the left; worship and memory verses on the right, so there is less scrolling." },

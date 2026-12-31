@@ -125,9 +125,9 @@ body.sheet-open .wrap,body.sheet-open nav.tabs{display:none}
 .sheet-head h3{font-size:19px;margin:0}
 .field{margin:12px 0}
 .field > label,.field > .lab{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
-.field input[type=text],.field input[type=password],.field input[type=number],.field input[type=date],.field input[type=time],.field input[type=datetime-local],.field textarea,.field select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--field);border-radius:var(--radius-sm);padding:11px 12px;font-size:16px;min-height:46px}
+.field input[type=text],.field input[type=password],.field input[type=email],.field input[type=number],.field input[type=date],.field input[type=time],.field input[type=datetime-local],.field textarea,.field select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--field);border-radius:var(--radius-sm);padding:11px 12px;font-size:16px;min-height:46px}
 .field input[type=date],.field input[type=time],.field input[type=datetime-local]{-webkit-appearance:none;appearance:none}
-.field input[type=text],.field input[type=password],.field input[type=number],.field input[type=date],.field input[type=time],.field input[type=datetime-local],.field select{height:48px}   /* 输入框 / 下拉 / 日期原生行高不同（手机上 49 / 50 / 51px）：同一张表单里统一成一样高 */
+.field input[type=text],.field input[type=password],.field input[type=email],.field input[type=number],.field input[type=date],.field input[type=time],.field input[type=datetime-local],.field select{height:48px}   /* 输入框 / 下拉 / 日期原生行高不同（手机上 49 / 50 / 51px）：同一张表单里统一成一样高 */
 .field textarea{min-height:70px;resize:vertical}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-sm);padding:9px 12px;cursor:pointer;min-height:42px;font-size:15px}
@@ -1464,3 +1464,9 @@ textarea[data-autosize]{resize:none;transition:height .08s ease-out}
 .gm-row{min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .gm-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gm-row span{color:var(--muted);white-space:nowrap;flex:none}
+
+/* 登录 / 找回密码（js/shared/ui-account.js） */
+.acc-show{min-height:44px;margin-top:-6px}
+.acc-foot{margin:14px 0 0;line-height:1.6}
+.acc-foot .chip{margin:4px 0 0 2px;min-height:44px}
+form[data-acc] > p:first-child{margin-top:0}

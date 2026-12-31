@@ -1,7 +1,7 @@
 import { CC_PARTS } from "./data/verse-sets.js";
 import { isPlayerAct, playerAct } from "./player.js";
 import { bkAct, bkChange } from "./backup.js";
-import { loadChildren, memberName, sbAuth, sbFamily, sbLogout, sbMember, sbRename, sbResetCode, sbCloseInvite, sbRecheck, sbCancelJoin } from "./core/auth.js";
+import { loadChildren, memberName, sbFamily, sbLogout, sbMember, sbRename, sbResetCode, sbCloseInvite, sbRecheck, sbCancelJoin } from "./core/auth.js";
 import { BABY_LOG_URL, LS_PREFIX } from "./core/config.js";
 import { t, tc } from "./core/i18n.js";
 import { S, childName, setChild } from "./core/state.js";
@@ -104,8 +104,6 @@ document.addEventListener("click", async ev => {
     switch (d.act) {
       case "settings": openSettings(); break;
       case "close": close(); break;
-      case "sb-login": await sbAuth("login"); break;
-      case "sb-signup": await sbAuth("signup"); break;
       case "sb-create": await sbFamily("create"); break;
       case "sb-join": await sbFamily("join"); break;
       case "sb-logout": await sbLogout(); break;
